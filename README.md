@@ -1,134 +1,351 @@
-# AI Resume Builder and Analyzer
+<div align="center">
 
-A full-stack application for creating and managing resumes, analyzing resume content, matching resumes to job descriptions, and practicing interviews.
+# 📄 AI Resume Builder & Interview Coach
 
-## Features
+**Build a one-page resume → match it to a job → practice the interview.**
+A full-stack MERN + AI platform that takes you from a blank page to an interview-ready candidate.
 
-- Create, edit, and manage resumes with multiple templates.
-- Analyze resumes with AI-powered feedback.
-- Compare a resume with a job description.
-- Practice interview questions and review evaluations.
-- User authentication and account features.
-- Upload and manage resume files and profile photos.
+![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![Groq](https://img.shields.io/badge/LLM-Groq_API-F55036)
+![Puppeteer](https://img.shields.io/badge/PDF-Puppeteer-40B5A4?logo=puppeteer&logoColor=white)
+![Cloudinary](https://img.shields.io/badge/Images-Cloudinary-3448C5?logo=cloudinary&logoColor=white)
 
-## Tech stack
+</div>
 
-- **Frontend:** React, Vite, Tailwind CSS, Axios
-- **Backend:** Node.js, Express, MongoDB with Mongoose
-- **Integrations:** Groq for AI features, Cloudinary for media, SMTP for email
+---
 
-## Prerequisites
+## 📚 Table of Contents
 
-- Node.js and npm (use a Node.js release supported by Vite 8).
-- A MongoDB connection string.
-- Credentials for the integrations used by the features you want to run (Groq, Cloudinary, and optionally SMTP).
+- [About](#-about)
+- [Features](#-features)
+- [How It Works](#-how-it-works)
+- [Tech Stack](#-tech-stack)
+- [Architecture](#-architecture)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Environment Variables](#-environment-variables)
+- [API Overview](#-api-overview)
+- [Design Decisions](#-design-decisions)
+- [Security](#-security)
+- [Roadmap](#-roadmap)
+- [Author](#-author)
 
-## Getting started
+---
 
-1. Clone the repository and open its root directory.
-2. Install backend dependencies:
+## 💡 About
 
-   ```bash
-   cd backend
-   npm install
-   ```
-
-3. Install frontend dependencies in a second terminal:
-
-   ```bash
-   cd frontend
-   npm install
-   ```
-
-4. Create `backend/.env` and set the backend variables described below.
-5. Start the backend and frontend in separate terminals, from the repository root:
-
-   ```bash
-   npm run dev:backend
-   ```
-
-   ```bash
-   npm run dev:frontend
-   ```
-
-   The backend defaults to `http://localhost:5000`; Vite prints the frontend URL when it starts. The API health check is available at `http://localhost:5000/api/health`.
-
-## Configuration
-
-Create `backend/.env` locally. Do not commit this file or put real credentials in the README.
-
-```dotenv
-PORT=5000
-CLIENT_URL=http://localhost:5173
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=replace_with_a_long_random_secret
-CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-GROQ_API_KEY=your_groq_api_key
-```
-
-Optional backend settings:
-
-```dotenv
-JWT_EXPIRES_IN=7d
-GROQ_MODEL=llama-3.3-70b-versatile
-DNS_SERVERS=
-EMAIL_HOST=smtp.gmail.com
-EMAIL_PORT=465
-EMAIL_USER=your_email_address
-EMAIL_PASS=your_email_app_password
-EMAIL_FROM=your_sender_address
-```
-
-Email settings are only needed for email delivery. `EMAIL_FROM` can be omitted when using Gmail. `DNS_SERVERS` accepts a comma-separated list and is only needed for custom DNS configuration.
-
-The frontend defaults to the local backend API. To use a different backend, create `frontend/.env` and set:
-
-```dotenv
-VITE_API_URL=https://your-backend-host/api
-```
-
-Only expose public configuration through `VITE_` variables; values used by Vite are included in the frontend bundle.
-
-## Available commands
-
-Run these commands from the repository root unless noted:
-
-| Command | Description |
-| --- | --- |
-| `npm run dev:backend` | Start the backend with nodemon |
-| `npm run dev:frontend` | Start the Vite development server |
-| `npm start` | Start the backend without nodemon |
-
-Frontend commands (run from `frontend/`):
-
-| Command | Description |
-| --- | --- |
-| `npm run build` | Create a production build in `dist/` |
-| `npm run preview` | Preview the production build |
-| `npm run lint` | Run Oxlint |
-
-## Project structure
+Most resume tools stop at generating a PDF. This project covers the **whole job-prep journey**:
 
 ```text
-backend/
-  src/
-    config/       Database and service configuration
-    controllers/  Request handlers
-    middleware/   Authentication, validation, and error handling
-    models/       Mongoose models
-    routes/       API routes
-    services/     AI, parsing, email, and other application services
-frontend/
-  src/
-    api/          API clients
-    components/   Reusable UI components
-    context/      Application state
-    pages/        Application pages
-    routes/       Route guards
+Create / Upload Resume → Analyze & Improve → Match a Job Description → Mock Interview → Feedback Report
 ```
 
-## Security
+You can build a clean one-page resume from four ATS-friendly templates, upload an existing PDF or DOCX for analysis, compare your resume against a real job description, and rehearse interview questions that are generated **from your own projects and skills**.
 
-The frontend and backend `.gitignore` files exclude local `.env` files, dependencies, and generated files. Keep API keys, database URLs, email credentials, and JWT secrets in local environment files or your deployment platform's secret manager. If a secret has been committed or shared, rotate it.
+> **A note on scores:** the resume score, job-match percentage and interview scores are **AI-assisted estimates meant for practice**. They are not the output of a real ATS and do not predict hiring outcomes.
+
+---
+
+## ✨ Features
+
+### 🧾 Resume Builder
+- **4 structurally different one-page templates** (A4): Classic Blue, Formal Serif, Centered Serif, and a Profile template with photo
+- **Live preview** that updates as you type, with **auto-save**
+- **One-page guarantee:** the font scales down automatically (never below 9 pt) and you are warned if the content is still too long
+- **PDF download** with real, selectable text (rendered with Puppeteer)
+- **Profile photo upload** (Template 4) stored on Cloudinary
+- Sections: personal info, summary, skills, experience & internships, projects, education, certifications, achievements, languages, interests
+
+### 📊 Resume Analyzer
+- Analyze a resume **built in the app** or **upload a PDF / DOCX** from your computer
+- Overall score with a breakdown: ATS compatibility, skills, experience, projects, keywords, achievements, formatting
+- Missing sections, strengths, **before / after rewrites** of weak statements, and keywords to consider for your target role
+- History of past analyses
+
+### 🎯 Job Match
+- Paste a job description and compare it with any of your resumes
+- Matched vs. missing requirements, each tagged **must-have** or **nice-to-have**, with evidence from your resume
+- Match percentage calculated **in code** (must-haves count double), plus tips to improve
+
+### 🎤 AI Mock Interview
+- Questions follow a realistic flow: introduction → resume → project → technical → problem solving → behavioral → scenario → closing
+- **Adaptive follow-up questions** based on what you actually said
+- Instant feedback on every answer: score, relevance, technical depth, communication, and one concrete tip
+- Final **interview report** with strengths, areas to improve, a STAR-method reminder and a question-by-question review
+- Interviews are saved, so you can leave and **continue later**
+
+### 🔐 Accounts & Admin
+- Registration with **email OTP verification**, login, and **forgot / reset password via OTP**
+- JWT authentication, protected routes and role-based access
+- **Admin panel:** usage stats, searchable user list and user deletion (resume content is intentionally not visible to admins)
+
+### 🎨 Polish
+- Landing page, responsive layout with a mobile menu, loading skeletons, empty states and an error boundary
+
+---
+
+## 🔄 How It Works
+
+```mermaid
+flowchart TD
+  A[Register and verify email OTP] --> B{Your resume}
+  B -->|Build in the app| C[Pick 1 of 4 templates]
+  B -->|Upload PDF or DOCX| D[Resume Analyzer]
+  C --> E[Download one-page PDF]
+  C --> D
+  D --> F[Job description match]
+  F --> G[AI mock interview]
+  G --> H[Report and feedback]
+  H -->|Improve and practice again| C
+```
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| **Frontend** | React (Vite), React Router, Axios, Tailwind CSS v4 |
+| **Backend** | Node.js, Express.js, Mongoose |
+| **Database** | MongoDB Atlas |
+| **AI** | Groq LLM API (model is configurable via `.env`) |
+| **PDF** | Puppeteer (HTML templates → A4 PDF) |
+| **File handling** | Multer, pdf-parse, mammoth (PDF / DOCX text extraction) |
+| **Media** | Cloudinary (profile photos) |
+| **Email** | Nodemailer (Gmail SMTP) for OTP emails |
+| **Security** | JWT, bcrypt, Helmet, CORS, express-rate-limit |
+
+---
+
+## 🏗 Architecture
+
+```mermaid
+flowchart LR
+  U[User / Browser] --> F["React + Vite + Tailwind"]
+  F -->|"REST + JWT"| B[Express API]
+  B --> M[("MongoDB Atlas")]
+  B --> L["Groq LLM API"]
+  B --> C[Cloudinary]
+  B --> P["Puppeteer (PDF)"]
+  B --> S["Gmail SMTP (OTP emails)"]
+```
+
+The LLM API key never reaches the browser: every AI call goes through the Express server, and a single service file (`ai.service.js`) is the only place that talks to the LLM.
+
+---
+
+## 📁 Project Structure
+
+```text
+ai-resume-coach/
+├── backend/
+│   └── src/
+│       ├── config/          # db.js, cloudinary.js
+│       ├── controllers/     # auth, resume, analysis, job, interview, admin
+│       ├── middleware/      # auth (JWT), role, error handler, upload (multer)
+│       ├── models/          # User, Resume, Analysis, JobDescription, Interview
+│       ├── routes/          # one router per feature
+│       ├── services/        # ai, otp, pdf, photo, fileParser,
+│       │                    # resumeAnalyzer, jobMatch, interview
+│       ├── templates/       # shared.js + 4 HTML resume templates
+│       ├── utils/           # ApiError, asyncHandler, sendEmail, helpers
+│       ├── app.js           # express app, middleware, routes
+│       └── server.js        # DB connection + server start
+│
+└── frontend/
+    └── src/
+        ├── api/             # axios instance + one file per feature
+        ├── components/      # common, layout, resume, analyzer, job, interview
+        ├── context/         # AuthContext
+        ├── hooks/           # useAuth, usePageTitle, useResumeSources
+        ├── pages/           # auth, resume, interview, admin, dashboard, ...
+        ├── routes/          # ProtectedRoute, AdminRoute
+        ├── utils/           # constants, resume helpers
+        ├── App.jsx          # all routes
+        └── main.jsx
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- **Node.js 18+** and npm
+- A **MongoDB Atlas** cluster (or a local MongoDB)
+- A **Groq API key** — [console.groq.com](https://console.groq.com)
+- A **Cloudinary** account (free) — only needed for the Template 4 photo upload
+- A **Gmail account with 2-Step Verification** and a Google **App Password** — for sending OTP emails
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/<your-username>/<your-repo>.git
+cd <your-repo>
+```
+
+### 2. Backend
+
+```bash
+cd backend
+npm install
+```
+
+Create `backend/.env` using the [variables below](#-environment-variables), then start the server:
+
+```bash
+npm run dev
+```
+
+You should see `MongoDB connected` and `Server running on port 5000`.
+
+> The first `npm install` downloads Chromium for Puppeteer (roughly 150–300 MB), so it can take a few minutes.
+
+### 3. Frontend
+
+Open a second terminal:
+
+```bash
+cd frontend
+npm install
+```
+
+Create `frontend/.env`:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+```bash
+npm run dev
+```
+
+Open **http://localhost:5173**.
+
+### 4. Create an admin (optional)
+
+There is intentionally no admin sign-up. Register a normal account, then in MongoDB Atlas open **Browse Collections → `users`**, edit your user and change `role` from `"user"` to `"admin"`. Refresh the app and an **Admin** link appears in the navbar.
+
+> **Developing without email set up?** When `NODE_ENV` is not `production`, each OTP is also printed in the backend terminal as `[DEV] OTP for ...`.
+
+---
+
+## 🔑 Environment Variables
+
+### `backend/.env`
+
+```env
+PORT=5000
+MONGO_URI="mongodb+srv://<user>:<password>@<cluster>.mongodb.net/ai-resume-coach?retryWrites=true&w=majority"
+
+JWT_SECRET=replace_with_a_long_random_string
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+
+# AI (any text model available on your Groq account, e.g. openai/gpt-oss-120b)
+GROQ_API_KEY=
+GROQ_MODEL=openai/gpt-oss-120b
+
+# Cloudinary (profile photos)
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+
+# OTP emails (use a Google App Password, not your normal password)
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=465
+EMAIL_USER=your-gmail@gmail.com
+EMAIL_PASS=your_16_character_app_password
+EMAIL_FROM="AI Resume Coach <your-gmail@gmail.com>"
+```
+
+### `frontend/.env`
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+> ⚠️ **Never commit `.env` files.** Make sure both are listed in `.gitignore`.
+
+---
+
+## 🔌 API Overview
+
+All routes are prefixed with `/api`. Everything except the auth routes below requires `Authorization: Bearer <token>`.
+
+| Area | Method & Endpoint | Description |
+|---|---|---|
+| **Auth** | `POST /auth/register` | Create account and send OTP |
+| | `POST /auth/verify-email` | Verify OTP, returns JWT |
+| | `POST /auth/resend-otp` | Send a new OTP (60 s cooldown) |
+| | `POST /auth/login` | Login (verified emails only) |
+| | `POST /auth/forgot-password` · `/reset-password` | Reset password with OTP |
+| | `GET /auth/me` | Current user |
+| **Resumes** | `GET/POST /resumes` | List / create |
+| | `GET/PUT/DELETE /resumes/:id` | Read / update / delete |
+| | `GET /resumes/templates` | Available templates |
+| | `GET /resumes/:id/preview` | HTML preview |
+| | `GET /resumes/:id/pdf` | One-page PDF download |
+| | `POST/DELETE /resumes/:id/photo` | Upload / remove profile photo |
+| **Analyzer** | `POST /analysis/resume` | Analyze a built resume |
+| | `POST /analysis/upload` | Analyze an uploaded PDF / DOCX |
+| | `GET /analysis` · `/analysis/:id` | History / one analysis |
+| **Job Match** | `POST /job/analyze` | Match a resume to a job description |
+| | `GET /job` · `/job/:id` | History / one match |
+| **Interview** | `POST /interview/start` | Start an interview |
+| | `POST /interview/answer` | Submit an answer, get feedback and the next question |
+| | `GET /interview` · `/interview/:id` | History / resume an interview |
+| | `GET /interview/:id/result` | Final report |
+| **Admin** | `GET /admin/stats` · `/admin/users` | Usage stats / user list |
+| | `DELETE /admin/users/:id` | Delete a user and their data |
+
+---
+
+## 🧠 Design Decisions
+
+- **ATS-friendly by structure.** Templates are single-column in the body, use real text and real bullet lists, standard section headings, and no text boxes, tables or contact details hidden in headers. Links show their actual address as text.
+- **Numbers come from code, not from the AI.** The AI judges language (scores per category, matched skills, answer quality), while overall scores, the match percentage, interview percentages and missing-section checks are calculated deterministically so they always match what is shown.
+- **One page, guaranteed.** The same fit-to-page logic runs in the live preview and in the PDF renderer, so what you see is what you download.
+- **Adaptive interviews.** The question plan is fixed, but each answer is evaluated and can trigger a follow-up on something the candidate said, which takes one of the available question slots.
+- **Honest wording.** The interview report does not claim to measure "confidence" from text; it reports technical knowledge, communication and answer relevance.
+
+---
+
+## 🛡 Security
+
+- Passwords hashed with **bcrypt**; sessions use **JWT**
+- OTPs are **hashed**, expire in 10 minutes, allow limited attempts and have a resend cooldown
+- Every query is scoped to the logged-in user, so users can never read each other's data
+- **Rate limiting** on auth, AI, PDF and upload routes; **Helmet** and CORS configured
+- User-supplied text is **HTML-escaped** before it is rendered into PDFs; links are validated
+- Uploads are limited by size and type, and file **signatures** are checked, not just file names
+- The LLM API key and all other secrets stay on the server
+
+---
+
+## 🗺 Roadmap
+
+- [ ] Voice answers for the mock interview (speech-to-text)
+- [ ] More resume templates and section reordering
+- [ ] Cover letter generator
+- [ ] Deployment guide (Render + Vercel + Atlas)
+- [ ] Automated tests
+
+---
+
+## 👤 Author
+
+**Aditya Patil**
+
+
+
+If you found this project useful, consider giving it a ⭐
+
+---
+
+## 📄 License
+
+Distributed under the MIT License. See `LICENSE` for details.
