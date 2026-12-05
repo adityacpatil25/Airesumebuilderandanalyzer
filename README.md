@@ -346,6 +346,4 @@ If you found this project useful, consider giving it a ⭐
 
 ---
 
-## 📄 License
 
-Distributed under the MIT License. See `LICENSE` for details.
